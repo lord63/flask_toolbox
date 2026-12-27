@@ -1,4 +1,5 @@
 import math
+from datetime import UTC, datetime
 
 from flask import Blueprint, render_template, url_for
 from markupsafe import Markup
@@ -12,6 +13,21 @@ package_page = Blueprint('package_page', __name__,
 
 def _display_value(value):
     return value if value is not None and value != '' else 'unknown'
+
+
+@package_page.app_template_filter()
+def relative_time(value, now=None):
+    """Format the naive UTC timestamps stored by the GitHub and PyPI crawlers."""
+    if now is None:
+        now = datetime.now(UTC).replace(tzinfo=None)
+    seconds = int((now - value).total_seconds())
+    for unit, duration in (('year', 365 * 86400), ('month', 30 * 86400),
+                           ('day', 86400), ('hour', 3600), ('minute', 60)):
+        count = abs(seconds) // duration
+        if count:
+            label = f"{count} {unit}" + ("s" if count != 1 else "")
+            return f"{label} ago" if seconds > 0 else f"in {label}"
+    return 'just now'
 
 
 def _github_score_context(package, flask):

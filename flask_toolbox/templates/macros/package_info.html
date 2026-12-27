@@ -2,6 +2,13 @@
 {% macro display_value(value) -%}
   {{ value if value is not none and value != '' else 'unknown' }}
 {%- endmacro %}
+{% macro display_time(value) -%}
+  {% if value -%}
+    <time datetime="{{ value.isoformat() }}Z" title="{{ value }} UTC">{{ value|relative_time }}</time>
+  {%- else -%}
+    unknown
+  {%- endif %}
+{%- endmacro %}
 <div class="row package-basic">
   <div class="col-md-3">
     <a href="{{ package.documentation_url }}"><i class="fa fa-book"></i> Documentation</a>
@@ -39,11 +46,11 @@
   </div>
   <div class="col-md-2">
     <p>Released Date</p>
-    <p>{{ display_value(package.pypi_info.released_date) }}</p>
+    <p>{{ display_time(package.pypi_info.released_date) }}</p>
   </div>
   <div class="col-md-2">
     <p>First Release</p>
-    <p>{{ display_value(package.pypi_info.first_release) }}</p>
+    <p>{{ display_time(package.pypi_info.first_release) }}</p>
   </div>
 </div>
 
@@ -67,11 +74,11 @@
   </div>
   <div class="col-md-3">
     <p>First Commit</p>
-    <p>{{ display_value(package.github_info.first_commit) }}</p>
+    <p>{{ display_time(package.github_info.first_commit) }}</p>
   </div>
   <div class="col-md-3">
     <p>Last Commit</p>
-    <p>{{ display_value(package.github_info.last_commit) }}</p>
+    <p>{{ display_time(package.github_info.last_commit) }}</p>
   </div>
   <div class="col-md-3">
     <p>Contributors</p>
